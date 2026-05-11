@@ -1,0 +1,103 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Bookly{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Bookly - Modern Library Management System{% endblock %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <a class="brand" href="{% url 'catalog:home' %}">
+        <img src="{% static 'images/Booklylogo.png' %}" alt="Bookly" height="80">
+        <span>
+          <strong>Bookly</strong>
+          <small>Library System</small>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-nav" data-site-nav>
+        <a href="{% url 'catalog:book_list' %}">Catalog</a>
+        <a href="{% url 'catalog:advanced_search' %}">🔍 Search</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboards:dashboard' %}">Dashboard</a>
+          <a href="{% url 'catalog:virtual_bookshelf' %}">📚 Bookshelf</a>
+          <a href="{% url 'catalog:recommendations' %}">For You</a>
+          <a href="{% url 'catalog:currently_reading' %}">Reading</a>
+          <a href="{% url 'catalog:wishlist' %}">Wishlist</a>
+          <a href="{% url 'catalog:series_list' %}">Series</a>
+          <a href="{% url 'catalog:award_list' %}">Awards</a>
+          <a href="{% url 'catalog:book_club_list' %}">Clubs</a>
+          <a href="{% url 'catalog:challenge_list' %}">Challenges</a>
+          <a href="{% url 'catalog:achievements' %}">Achievements</a>
+          <a href="{% url 'catalog:leaderboard' %}">Leaderboard</a>
+          <a href="{% url 'catalog:reading_goal' %}">Goals</a>
+          <a class="notification-pill" href="{% url 'circulation:notifications' %}">
+            Alerts
+            {% if unread_notifications_count %}
+              <span>{{ unread_notifications_count }}</span>
+            {% endif %}
+          </a>
+          {% if user.is_staff or user.profile.can_manage_library %}
+            <a href="{% url 'dashboards:admin_dashboard' %}">Admin</a>
+          {% endif %}
+          <a href="{% url 'catalog:user_stats' %}">Stats</a>
+          <a href="{% url 'catalog:reading_streak' %}">Streak</a>
+          <a href="{% url 'accounts:profile' %}">Profile</a>
+          <form class="logout-form" action="{% url 'logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}">Login</a>
+          <a class="nav-cta" href="{% url 'accounts:register' %}">Join</a>
+        {% endif %}
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    {% if messages %}
+      <div class="message-stack" data-messages>
+        {% for message in messages %}
+          <div class="message message-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer style="margin-top: 40px; padding: 24px 0; border-top: 1px solid var(--line); text-align: center; color: var(--muted);">
+      <p>&copy; {% now "Y" %} Bookly Library System. Built with Django.</p>
+    </footer>
+  </div>
+
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

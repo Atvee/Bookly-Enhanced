@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Create Reading List - Bookly{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>📋 Create Reading List</h1>
+        <p>Curate your own collection of books</p>
+    </div>
+</div>
+
+<div class="panel narrow">
+    <form method="post" enctype="multipart/form-data" class="form-grid">
+        {% csrf_token %}
+        
+        <p>
+            <label for="name">List Name</label>
+            <input type="text" id="name" name="name" required placeholder="e.g., My Summer Reads">
+        </p>
+        
+        <p>
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3" placeholder="What's this list about?"></textarea>
+        </p>
+        
+        <p>
+            <label for="visibility">Visibility</label>
+            <select id="visibility" name="visibility">
+                <option value="PUBLIC">Public - Anyone can view</option>
+                <option value="SHARED">Shared - Only with link</option>
+                <option value="PRIVATE">Private - Only you can see</option>
+            </select>
+        </p>
+        
+        <p>
+            <label for="cover_image">Cover Image (optional)</label>
+            <input type="file" id="cover_image" name="cover_image" accept="image/*">
+        </p>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Create List</button>
+            <a href="{% url 'catalog:reading_list_list' %}" class="btn-ghost">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

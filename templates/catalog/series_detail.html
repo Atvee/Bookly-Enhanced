@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}{{ series.name }} - Bookly{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>📚 {{ series.name }}</h1>
+        {% if series.author %}
+        <p class="muted">by {{ series.author }}</p>
+        {% endif %}
+        <p>{{ series.description }}</p>
+        <div style="margin-top: 12px; display: flex; gap: 8px;">
+            <span class="badge badge-info">{{ series.books_in_series }} books</span>
+            {% if series.is_completed %}
+            <span class="badge badge-success">Series Complete</span>
+            {% else %}
+            <span class="badge badge-warning">Ongoing</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if entries %}
+<div class="series-timeline">
+    {% for entry in entries %}
+    <div class="series-timeline-item {% if book.id in read_book_ids %}read{% elif book.id in reading_book_ids %}reading{% else %}unread{% endif %}">
+        <div class="timeline-position">{{ entry.position }}</div>
+        <div class="timeline-book">
+            <div class="book-card" style="display: flex; gap: 16px;">
+                <a href="{{ entry.book.get_absolute_url }}" style="width: 80px; height: 120px; flex-shrink: 0;">
+                    {% if entry.book.cover_url %}
+                    <img src="{{ entry.book.cover_url }}" alt="{{ entry.book.title }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;">
+                    {% else %}
+                    <div class="cover-fallback" style="width: 80px; height: 120px; font-size: 0.7rem;">
+                        <small>{{ entry.book.title|truncatechars:15 }}</small>
+                    </div>
+                    {% endif %}
+                </a>
+                <div class="book-info" style="flex: 1;">
+                    <h3><a href="{{ entry.book.get_absolute_url }}">{{ entry.book.title }}</a></h3>
+                    <p class="muted">Book {{ entry.position }}{% if not entry.is_main_entry %} (Spin-off){% endif %}</p>
+                    <div style="margin-top: 8px;">
+                        {% if entry.book.id in read_book_ids %}
+                        <span class="badge badge-success">✓ Read</span>
+                        {% elif entry.book.id in reading_book_ids %}
+                        <span class="badge badge-warning">📖 Reading</span>
+                        {% elif entry.book.is_available %}
+                        <span class="badge badge-info">Available</span>
+                        {% else %}
+                        <span class="badge" style="background: var(--amber-soft); color: var(--amber);">Unavailable</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if request.user.is_authenticated %}
+<div class="panel" style="margin-top: 24px;">
+    <h3>Your Progress</h3>
+    <div class="progress-bar-container">
+        <div class="progress-bar" style="width: {{ read_book_ids|length|default:0 }}/{% widthratio entries.count 1 1 %}%;"></div>
+    </div>
+    <p class="muted" style="margin-top: 8px;">You've read {{ read_book_ids|length|default:0 }} of {{ entries.count }} books in this series</p>
+</div>
+{% endif %}
+{% else %}
+<div class="empty-state">
+    <p>No books in this series yet.</p>
+</div>
+{% endif %}
+
+<div class="action-cards" style="margin-top: 32px;">
+    <a href="{% url 'catalog:series_list' %}" class="action-card">
+        <div class="action-icon">📚</div>
+        <h3>All Series</h3>
+        <p>Browse more book series</p>
+    </a>
+    <a href="{% url 'catalog:book_list' %}" class="action-card">
+        <div class="action-icon">📖</div>
+        <h3>Browse Catalog</h3>
+        <p>Explore our full collection</p>
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.series-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-left: 40px;
+    border-left: 3px solid var(--line);
+    margin-left: 20px;
+}
+
+.series-timeline-item {
+    position: relative;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.series-timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -48px;
+    top: 24px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--line);
+    border: 3px solid var(--surface);
+}
+
+.series-timeline-item.read::before {
+    background: var(--green);
+}
+
+.series-timeline-item.reading::before {
+    background: var(--amber);
+}
+
+.timeline-position {
+    position: absolute;
+    left: -80px;
+    top: 20px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ink);
+    color: var(--surface);
+    border-radius: 50%;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+</style>
+{% endblock %}

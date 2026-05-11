@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Advanced Search - Bookly{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>🔍 Advanced Search</h1>
+        <p>Find exactly what you're looking for with powerful filters</p>
+    </div>
+</div>
+
+<div class="catalog-layout">
+    <div class="filter-panel">
+        <form method="get" class="form-grid">
+            <h3>Search Filters</h3>
+            
+            <div class="filter-section">
+                <p>
+                    <label for="q">Search Query</label>
+                    <input type="text" id="q" name="q" value="{{ query|default:'' }}" placeholder="Title, author, ISBN, or keywords">
+                </p>
+            </div>
+            
+            <div class="filter-section">
+                <h4 class="filter-section-header" onclick="toggleFilter(this)">
+                    Genre <span class="toggle-icon">▼</span>
+                </h4>
+                <div class="filter-section-content">
+                    <p>
+                        <select name="genre" id="genre">
+                            <option value="">All Genres</option>
+                            {% for genre_value, genre_label in genres %}
+                            <option value="{{ genre_value }}" {% if selected_genre == genre_value %}selected{% endif %}>{{ genre_label }}</option>
+                            {% endfor %}
+                        </select>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="filter-section">
+                <h4 class="filter-section-header" onclick="toggleFilter(this)">
+                    Publication Year <span class="toggle-icon">▼</span>
+                </h4>
+                <div class="filter-section-content">
+                    <div class="form-grid two-col">
+                        <p>
+                            <label for="year_from">From Year</label>
+                            <input type="number" id="year_from" name="year_from" value="{{ year_from|default:'' }}" placeholder="e.g., 1990">
+                        </p>
+                        <p>
+                            <label for="year_to">To Year</label>
+                            <input type="number" id="year_to" name="year_to" value="{{ year_to|default:'' }}" placeholder="e.g., 2024">
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="filter-section">
+                <h4 class="filter-section-header" onclick="toggleFilter(this)">
+                    Rating <span class="toggle-icon">▼</span>
+                </h4>
+                <div class="filter-section-content">
+                    <p>
+                        <label for="min_rating">Minimum Rating</label>
+                        <select name="min_rating" id="min_rating">
+                            <option value="">Any Rating</option>
+                            <option value="4" {% if min_rating == '4' %}selected{% endif %}>4+ Stars</option>
+                            <option value="3" {% if min_rating == '3' %}selected{% endif %}>3+ Stars</option>
+                            <option value="2" {% if min_rating == '2' %}selected{% endif %}>2+ Stars</option>
+                        </select>
+                    </p>
+                </div>
+            </div>
+            
+            <div class="filter-section">
+                <p>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="available_only" {% if available_only == 'on' %}checked{% endif %}>
+                        Show only available books
+                    </label>
+                </p>
+            </div>
+            
+            <div class="filter-section">
+                <p>
+                    <label for="sort">Sort By</label>
+                    <select name="sort" id="sort">
+                        <option value="relevance" {% if sort == 'relevance' %}selected{% endif %}>Relevance</option>
+                        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+                        <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Highest Rated</option>
+                        <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Most Popular</option>
+                    </select>
+                </p>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">🔍 Search</button>
+                <a href="{% url 'catalog:advanced_search' %}" class="btn-ghost">Clear Filters</a>
+            </div>
+        </form>
+    </div>
+    
+    <div class="main-content">
+        {% if search_performed %}
+            {% if results %}
+            <div class="section-head">
+                <h2>Found {{ results|length }} results</h2>
+            </div>
+            <div class="book-grid">
+                {% for book in results %}
+                <div class="book-card hover-lift">
+                    <a href="{{ book.get_absolute_url }}" class="book-cover">
+                        {% if book.cover_url %}
+                        <img src="{{ book.cover_url }}" alt="{{ book.title }}">
+                        {% else %}
+                        <div class="cover-fallback">
+                            <strong>{{ book.title }}</strong>
+                            <small>{{ book.author }}</small>
+                        </div>
+                        {% endif %}
+                    </a>
+                    <div class="book-card-body">
+                        <h3><a href="{{ book.get_absolute_url }}">{{ book.title }}</a></h3>
+                        <p class="muted">{{ book.author }}</p>
+                        <div class="book-meta-row">
+                            <span>{{ book.genre }}</span>
+                            {% if book.average_rating_value %}
+                            <span class="status-ok">★ {{ book.average_rating_value }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state-illustrated">
+                <div class="illustration">🔍</div>
+                <h3>No results found</h3>
+                <p>Try adjusting your search filters or browse the full catalog.</p>
+                <a href="{% url 'catalog:book_list' %}" class="btn-primary">Browse All Books</a>
+            </div>
+            {% endif %}
+        {% else %}
+        <div class="panel narrow">
+            <div class="center padded">
+                <h2>Start Your Search</h2>
+                <p class="muted">Use the filters on the left to find books. You can search by title, author, genre, publication year, rating, and availability.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function toggleFilter(header) {
+    const content = header.nextElementSibling;
+    const icon = header.querySelector('.toggle-icon');
+    content.classList.toggle('collapsed');
+    icon.textContent = content.classList.contains('collapsed') ? '▶' : '▼';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}{{ award.name }} - Bookly{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>{{ award.icon }} {{ award.name }}</h1>
+        <p>{{ award.description }}</p>
+        {% if award.country %}
+        <p class="muted">📍 {{ award.country }}</p>
+        {% endif %}
+    </div>
+    <div class="prestige-badge prestige-{{ award.prestige_level }}">
+        {% for i in "12345" %}
+            {% if forloop.counter <= award.prestige_level %}⭐{% endif %}
+        {% endfor %}
+    </div>
+</div>
+
+{% if entries_by_year %}
+{% for year, entries in entries_by_year.items %}
+<div class="section-band">
+    <div class="section-head">
+        <h2>{{ year }} Edition</h2>
+    </div>
+    <div class="book-grid">
+        {% for entry in entries %}
+        <div class="book-card hover-lift">
+            <div class="award-ribbon {{ entry.status|lower }}">
+                {{ entry.get_status_display }}
+            </div>
+            <a href="{{ entry.book.get_absolute_url }}" class="book-cover">
+                {% if entry.book.cover_url %}
+                <img src="{{ entry.book.cover_url }}" alt="{{ entry.book.title }}">
+                {% else %}
+                <div class="cover-fallback">
+                    <strong>{{ entry.book.title }}</strong>
+                    <small>{{ entry.book.author }}</small>
+                </div>
+                {% endif %}
+            </a>
+            <div class="book-card-body">
+                <h3><a href="{{ entry.book.get_absolute_url }}">{{ entry.book.title }}</a></h3>
+                <p class="muted">{{ entry.book.author }}</p>
+                {% if entry.category %}
+                <p class="muted" style="font-size: 0.8rem;">{{ entry.category }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty-state-illustrated">
+    <div class="illustration">📚</div>
+    <h3>No Entries Yet</h3>
+    <p>No books have been entered for this award yet.</p>
+    <a href="{% url 'catalog:award_list' %}" class="btn-primary">Browse All Awards</a>
+</div>
+{% endif %}
+
+<div class="action-cards" style="margin-top: 32px;">
+    <a href="{% url 'catalog:award_list' %}" class="action-card">
+        <div class="action-icon">🏆</div>
+        <h3>All Awards</h3>
+        <p>Browse all book awards</p>
+    </a>
+    <a href="{% url 'catalog:award_winners' %}" class="action-card">
+        <div class="action-icon">📚</div>
+        <h3>Award Winners</h3>
+        <p>All winning books</p>
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.award-ribbon {
+    position: absolute;
+    top: 12px;
+    right: -8px;
+    padding: 4px 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    z-index: 10;
+    border-radius: 2px;
+}
+
+.award-ribbon.winner {
+    background: linear-gradient(135deg, #ffd700, #ffec8b);
+    color: #000;
+}
+
+.award-ribbon.runner-up {
+    background: linear-gradient(135deg, #c0c0c0, #e8e8e8);
+    color: #000;
+}
+
+.award-ribbon.shortlist {
+    background: var(--blue);
+    color: #fff;
+}
+
+.award-ribbon.nominee {
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+.book-card {
+    position: relative;
+}
+</style>
+{% endblock %}

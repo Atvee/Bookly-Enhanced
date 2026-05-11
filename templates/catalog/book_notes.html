@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Notes | Bookly{% endblock %}
+
+{% block content %}
+<div class="dashboard-hero">
+  <div>
+    <h1>My Book Notes</h1>
+    <p>Personal notes and highlights from your reading journey.</p>
+  </div>
+</div>
+
+{% if notes %}
+<div class="record-list">
+  {% for note in notes %}
+  <div class="note-card">
+    <div class="note-header">
+      <strong><a href="{{ note.book.get_absolute_url }}">{{ note.book.title }}</a></strong>
+      <form action="{% url 'catalog:book_note_delete' note.pk %}" method="post" style="margin: 0;">
+        {% csrf_token %}
+        <button type="submit" class="btn-ghost btn-small" data-confirm="Delete this note?">Delete</button>
+      </form>
+    </div>
+    <div class="note-meta">
+      {% if note.page_number %}Page {{ note.page_number }}{% endif %}
+      {% if note.chapter %} &middot; {{ note.chapter }}{% endif %}
+      &middot; {{ note.created_at|date:"M j, Y" }}
+    </div>
+    <div class="note-content">{{ note.content }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+  {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+  {% endif %}
+  <span class="current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}">Next</a>
+  {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="panel">
+  <div class="empty-state-illustrated">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <polyline points="14 2 14 8 20 8"/>
+      <line x1="16" y1="13" x2="8" y2="13"/>
+      <line x1="16" y1="17" x2="8" y2="17"/>
+    </svg>
+    <h3>No notes yet</h3>
+    <p>Add notes to books as you read to remember key insights.</p>
+    <a class="btn-primary" href="{% url 'catalog:book_list' %}">Browse Catalog</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}{{ reading_list.name }} - Bookly{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>📋 {{ reading_list.name }}</h1>
+        <p>{{ reading_list.description }}</p>
+        <div class="list-meta" style="margin-top: 12px;">
+            <span>Created by {{ reading_list.user.username }}</span>
+            <span>📚 {{ reading_list.book_count }} books</span>
+            <span>👥 {{ reading_list.followers_count }} followers</span>
+        </div>
+    </div>
+</div>
+
+{% if entries %}
+<div class="book-grid">
+    {% for entry in entries %}
+    <div class="book-card hover-lift">
+        <div class="list-position">#{{ entry.position }}</div>
+        <a href="{{ entry.book.get_absolute_url }}" class="book-cover">
+            {% if entry.book.cover_url %}
+            <img src="{{ entry.book.cover_url }}" alt="{{ entry.book.title }}">
+            {% else %}
+            <div class="cover-fallback">
+                <strong>{{ entry.book.title }}</strong>
+                <small>{{ entry.book.author }}</small>
+            </div>
+            {% endif %}
+        </a>
+        <div class="book-card-body">
+            <h3><a href="{{ entry.book.get_absolute_url }}">{{ entry.book.title }}</a></h3>
+            <p class="muted">{{ entry.book.author }}</p>
+            {% if entry.notes %}
+            <p class="muted" style="font-size: 0.8rem; font-style: italic;">"{{ entry.notes|truncatewords:10 }}"</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>This reading list is empty.</p>
+</div>
+{% endif %}
+
+<div class="action-cards" style="margin-top: 32px;">
+    <a href="{% url 'catalog:reading_list_list' %}" class="action-card">
+        <div class="action-icon">📋</div>
+        <h3>All Lists</h3>
+        <p>Browse more reading lists</p>
+    </a>
+    <a href="{% url 'catalog:book_list' %}" class="action-card">
+        <div class="action-icon">📖</div>
+        <h3>Browse Catalog</h3>
+        <p>Explore our full collection</p>
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.list-position {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--green);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border-radius: 50%;
+    z-index: 10;
+}
+
+.book-card {
+    position: relative;
+}
+
+.list-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+</style>
+{% endblock %}

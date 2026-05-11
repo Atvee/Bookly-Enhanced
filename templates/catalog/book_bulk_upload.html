@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Bulk Upload Books | Bookly{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow">Admin</span>
+    <h1>Bulk Upload Books</h1>
+    <p>Import multiple books from a CSV file</p>
+  </div>
+  <a class="btn-ghost" href="{% url 'catalog:book_list' %}">Back to catalog</a>
+</section>
+
+<section class="panel narrow">
+  <h3>CSV Format</h3>
+  <p>Your CSV file should have the following columns:</p>
+  <ul style="margin: 16px 0; padding-left: 24px;">
+    <li><code>title</code> (required)</li>
+    <li><code>author</code> (required)</li>
+    <li><code>isbn</code> (required, unique)</li>
+    <li><code>description</code></li>
+    <li><code>genre</code> (e.g., Fiction, Science Fiction, Computer Science)</li>
+    <li><code>total_stock</code> (default: 1)</li>
+    <li><code>available_stock</code> (default: same as total_stock)</li>
+    <li><code>publication_year</code></li>
+    <li><code>publisher</code></li>
+  </ul>
+
+  <h3 style="margin-top: 24px;">Download Template</h3>
+  <p>
+    <a class="btn-secondary" href="data:text/csv;charset=utf-8,title,author,isbn,description,genre,total_stock,publication_year,publisher%0A%22Example%20Book%22,%22John%20Doe%22,%229780000000001%22,%22An%20example%20book%20description%22,%22Fiction%22,3,2023,%22Example%20Publisher%22" download="books_template.csv">
+      Download CSV Template
+    </a>
+  </p>
+</section>
+
+<section class="panel narrow">
+  <form method="post" enctype="multipart/form-data" class="form-grid">
+    {% csrf_token %}
+    <p>
+      <label for="csv_file">CSV File</label>
+      <input type="file" id="csv_file" name="csv_file" accept=".csv" required>
+    </p>
+    <p>
+      <label>
+        <input type="checkbox" name="update_existing" value="1">
+        Update existing books if ISBN matches
+      </label>
+    </p>
+    <div class="form-actions">
+      <button class="btn-primary" type="submit">Upload Books</button>
+      <a class="btn-ghost" href="{% url 'catalog:book_list' %}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

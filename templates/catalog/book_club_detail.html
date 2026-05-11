@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{{ club.name }} | Bookly{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow">Book Club</span>
+    <h1>{{ club.name }}</h1>
+    <p>{{ club.description }}</p>
+  </div>
+  <div class="action-row">
+    {% if is_member %}
+    <form action="{% url 'catalog:book_club_leave' club.slug %}" method="post">
+      {% csrf_token %}
+      <button class="btn-ghost" type="submit">Leave Club</button>
+    </form>
+    {% elif user.is_authenticated and club.can_join %}
+    <form action="{% url 'catalog:book_club_join' club.slug %}" method="post">
+      {% csrf_token %}
+      <button class="btn-primary" type="submit">Join Club</button>
+    </form>
+    {% endif %}
+    <a class="btn-ghost" href="{% url 'catalog:book_club_list' %}">All Clubs</a>
+  </div>
+</section>
+
+<section class="split-section">
+  <div class="panel">
+    <h2>Club Info</h2>
+    <div class="detail-list single">
+      <div>
+        <dt>Members</dt>
+        <dd>{{ club.member_count }} / {{ club.max_members }}</dd>
+      </div>
+      {% if club.current_book %}
+      <div>
+        <dt>Currently Reading</dt>
+        <dd><a href="{{ club.current_book.get_absolute_url }}">{{ club.current_book.title }}</a></dd>
+      </div>
+      {% endif %}
+      <div>
+        <dt>Created</dt>
+        <dd>{{ club.created_at|date:"F j, Y" }}</dd>
+      </div>
+      <div>
+        <dt>Visibility</dt>
+        <dd>{{ club.is_public|yesno:"Public,Private" }}</dd>
+      </div>
+    </div>
+  </div>
+  
+  <div class="panel">
+    <h2>Members</h2>
+    {% if members %}
+    <div class="record-list">
+      {% for member in members %}
+      <div class="record-card">
+        <div>
+          <strong>{{ member.get_full_name|default:member.username }}</strong>
+          <span>Member</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty-state">No members yet.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-band reveal">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Discussion</span>
+      <h2>Discussions</h2>
+    </div>
+    {% if is_member %}
+    <button class="btn-secondary" type="button" data-modal-open="new-discussion">New Discussion</button>
+    {% endif %}
+  </div>
+  
+  {% if discussions %}
+  {% for discussion in discussions %}
+  <article class="discussion-card {% if discussion.is_pinned %}pinned{% endif %} {% if discussion.is_locked %}locked{% endif %}">
+    <div class="discussion-header">
+      <div>
+        <a class="discussion-title" href="{% url 'catalog:discussion_detail' club.slug discussion.pk %}">{{ discussion.title }}</a>
+        {% if discussion.is_pinned %}<span class="badge" style="background: var(--amber-soft); color: var(--amber);">Pinned</span>{% endif %}
+        {% if discussion.is_locked %}<span class="badge" style="background: var(--line);">Locked</span>{% endif %}
+      </div>
+    </div>
+    <div class="discussion-meta">
+      <span>By {{ discussion.created_by.get_full_name|default:discussion.created_by.username }}</span>
+      <span>{{ discussion.created_at|timesince }} ago</span>
+      {% if discussion.book %}
+      <span>About: {{ discussion.book.title }}</span>
+      {% endif %}
+    </div>
+    <p class="discussion-content">{{ discussion.content|truncatewords:30 }}</p>
+  </article>
+  {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <p>No discussions yet. {% if is_member %}Start the first one!{% endif %}</p>
+  </div>
+  {% endif %}
+</section>
+
+{% if is_member %}
+<div class="modal-overlay" data-modal="new-discussion">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">Start a Discussion</h3>
+      <button class="modal-close" type="button" data-modal-close>&times;</button>
+    </div>
+    <form action="{% url 'catalog:discussion_add' club.slug %}" method="post">
+      {% csrf_token %}
+      <div class="form-grid">
+        <p>
+          <label for="title">Title</label>
+          <input type="text" id="title" name="title" required>
+        </p>
+        <p>
+          <label for="content">Content</label>
+          <textarea id="content" name="content" required></textarea>
+        </p>
+        <p>
+          <label for="book_id">Related Book (optional)</label>
+          <input type="text" id="book_id" name="book_id" placeholder="Book ID">
+        </p>
+        <div class="form-actions">
+          <button class="btn-ghost" type="button" data-modal-close>Cancel</button>
+          <button class="btn-primary" type="submit">Start Discussion</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

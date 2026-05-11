@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+
+{% block title %}Recommendations | Bookly{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  <header class="page-head" style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(59, 130, 246, 0.1));">
+    <div>
+      <span class="eyebrow">For You</span>
+      <h1>Personalized Recommendations</h1>
+      <p>Books picked just for you based on your reading history</p>
+    </div>
+  </header>
+
+  <style>
+    .preferences-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .preference-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .preference-card h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .preference-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preference-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .recommendation-card {
+      display: flex;
+      gap: 20px;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      transition: all 300ms ease;
+    }
+
+    .recommendation-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .recommendation-cover {
+      flex-shrink: 0;
+      width: 100px;
+      height: 140px;
+      border-radius: calc(var(--radius) / 2);
+      overflow: hidden;
+      background: var(--line);
+    }
+
+    .recommendation-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .recommendation-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .recommendation-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .recommendation-author {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .recommendation-reason {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--green-soft);
+      color: var(--green);
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      width: fit-content;
+    }
+
+    .recommendation-description {
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .recommendation-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .trending-section {
+      margin-top: 48px;
+    }
+
+    .trending-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    .trending-item {
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      transition: all 200ms ease;
+    }
+
+    .trending-item:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+    }
+
+    .trending-rank {
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: white;
+      font-weight: 700;
+      font-size: 0.85rem;
+      border-radius: 50%;
+    }
+
+    .empty-recommendations {
+      text-align: center;
+      padding: 60px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+    }
+
+    .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 16px;
+    }
+
+    .empty-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .empty-desc {
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .score-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      background: var(--line);
+      border-radius: 999px;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+  </style>
+
+  <!-- User Preferences Section -->
+  <section class="preferences-section">
+    <div class="preference-card">
+      <h3>📚 Your Favorite Genres</h3>
+      <div class="preference-tags">
+        {% for genre in favorite_genres %}
+        <span class="preference-tag">{{ genre }}</span>
+        {% empty %}
+        <span style="color: var(--muted); font-size: 0.9rem;">Start reading to discover your favorites!</span>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="preference-card">
+      <h3>✍️ Your Favorite Authors</h3>
+      <div class="preference-tags">
+        {% for author in favorite_authors %}
+        <span class="preference-tag">{{ author }}</span>
+        {% empty %}
+        <span style="color: var(--muted); font-size: 0.9rem;">Borrow more books to see your favorites!</span>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Recommendations Grid -->
+  {% if recommendations %}
+  <section>
+    <h2 style="margin-bottom: 20px;">Recommended for You</h2>
+    <div style="display: grid; gap: 16px;">
+      {% for item in recommendations %}
+      <div class="recommendation-card">
+        <div class="recommendation-cover">
+          {% if item.book.cover_url %}
+          <img src="{{ item.book.cover_url }}" alt="{{ item.book.title }}" loading="lazy">
+          {% else %}
+          <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: var(--line); color: var(--muted);">📖</div>
+          {% endif %}
+        </div>
+        <div class="recommendation-content">
+          <a href="{{ item.book.get_absolute_url }}" class="recommendation-title">{{ item.book.title }}</a>
+          <div class="recommendation-author">by {{ item.book.author }}</div>
+          <div class="recommendation-reason">
+            ✨ {{ item.reason }}
+          </div>
+          <div class="recommendation-description">
+            {{ item.book.description|truncatewords:30 }}
+          </div>
+          <div class="recommendation-actions">
+            <a href="{{ item.book.get_absolute_url }}" class="btn-primary" style="text-decoration: none; padding: 8px 16px; font-size: 0.85rem;">View Details</a>
+            {% if item.book.available_stock > 0 %}
+            <span style="color: var(--green); font-size: 0.85rem; font-weight: 600; align-self: center;">{{ item.book.available_stock }} available</span>
+            {% else %}
+            <span style="color: var(--muted); font-size: 0.85rem; align-self: center;">Waitlist open</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% else %}
+  <div class="empty-recommendations">
+    <div class="empty-icon">📚</div>
+    <div class="empty-title">No recommendations yet</div>
+    <div class="empty-desc">
+      Start borrowing books and writing reviews to get personalized recommendations!
+    </div>
+    <a href="{% url 'catalog:book_list' %}" class="btn-primary">Browse Catalog</a>
+  </div>
+  {% endif %}
+
+  <!-- Trending Books Section -->
+  {% if trending %}
+  <section class="trending-section">
+    <h2 style="margin-bottom: 20px;">🔥 Trending Now</h2>
+    <div class="trending-grid">
+      {% for book in trending %}
+      <a href="{{ book.get_absolute_url }}" class="trending-item" style="position: relative; text-decoration: none;">
+        {% if forloop.counter <= 3 %}
+        <span class="trending-rank">{{ forloop.counter }}</span>
+        {% endif %}
+        {% if book.cover_url %}
+        <img src="{{ book.cover_url }}" alt="{{ book.title }}" style="width: 80px; height: 110px; object-fit: cover; border-radius: 6px; margin: 0 auto 12px;">
+        {% else %}
+        <div style="width: 80px; height: 110px; background: var(--line); border-radius: 6px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;">📖</div>
+        {% endif %}
+        <div style="font-weight: 600; color: var(--ink); font-size: 0.9rem; margin-bottom: 4px;">{{ book.title|truncatewords:4 }}</div>
+        <div style="color: var(--muted); font-size: 0.8rem;">{{ book.author|truncatewords:2 }}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+</div>
+{% endblock %}

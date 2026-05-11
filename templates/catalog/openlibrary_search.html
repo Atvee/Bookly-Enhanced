@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Import from Open Library | Bookly{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow">Import</span>
+    <h1>Search Open Library</h1>
+    <p>Import books from the Open Library database</p>
+  </div>
+  <a class="btn-ghost" href="{% url 'catalog:book_list' %}">Back to catalog</a>
+</section>
+
+<section class="panel reveal">
+  <form method="get" class="form-grid">
+    <p>
+      <label for="q">Search books</label>
+      <input type="search" id="q" name="q" value="{{ query|default:'' }}" placeholder="Search by title, author, or ISBN">
+    </p>
+    <div class="form-actions">
+      <button class="btn-primary" type="submit">Search Open Library</button>
+    </div>
+  </form>
+</section>
+
+{% if results %}
+<section class="section-band reveal">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Results</span>
+      <h2>Found {{ results|length }} books</h2>
+    </div>
+  </div>
+  <div class="book-grid">
+    {% for book in results %}
+    <article class="book-card">
+      <a href="#" class="book-cover">
+        {% if book.cover_url %}
+          <img src="{{ book.cover_url }}" alt="{{ book.title }} cover">
+        {% else %}
+          <div class="cover-fallback">
+            <strong>{{ book.title|truncatewords:5 }}</strong>
+            <small>{{ book.authors|join:", "|truncatewords:2 }}</small>
+          </div>
+        {% endif %}
+      </a>
+      <div class="book-card-body">
+        <h3>{{ book.title }}</h3>
+        <p>{{ book.authors|join:", " }}</p>
+        <div class="book-meta-row">
+          {% if book.publication_year %}
+          <span>{{ book.publication_year }}</span>
+          {% endif %}
+          {% if book.isbn %}
+          <span>ISBN: {{ book.isbn }}</span>
+          {% endif %}
+        </div>
+        <form action="{% url 'catalog:openlibrary_import' %}" method="post" class="form-grid" style="margin-top: 12px;">
+          {% csrf_token %}
+          <input type="hidden" name="title" value="{{ book.title }}">
+          <input type="hidden" name="author" value="{{ book.authors|join:', ' }}">
+          <input type="hidden" name="isbn" value="{{ book.isbn }}">
+          <input type="hidden" name="publisher" value="{{ book.publisher }}">
+          <input type="hidden" name="publication_year" value="{{ book.publication_year }}">
+          <input type="hidden" name="cover_url" value="{{ book.cover_url }}">
+          <p style="margin: 0;">
+            <label for="genre-{{ forloop.counter }}">Genre</label>
+            <select name="genre" id="genre-{{ forloop.counter }}" style="min-height: 36px;">
+              <option value="Fiction">Fiction</option>
+              <option value="Science Fiction">Science Fiction</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Science">Science</option>
+              <option value="History">History</option>
+              <option value="Technology">Technology</option>
+              <option value="Biography">Biography</option>
+              <option value="Philosophy">Philosophy</option>
+              <option value="Art">Art</option>
+              <option value="Children">Children</option>
+              <option value="Reference">Reference</option>
+              <option value="Other" selected>Other</option>
+            </select>
+          </p>
+          <button class="btn-small" type="submit">Import</button>
+        </form>
+      </div>
+    </article>
+    {% empty %}
+    <p class="empty-state">No results found. Try a different search term.</p>
+    {% endfor %}
+  </div>
+</section>
+{% elif query %}
+<section class="panel reveal">
+  <p class="empty-state">No results found for "{{ query }}". Try a different search term.</p>
+</section>
+{% else %}
+<section class="panel reveal">
+  <p>Search the Open Library database to find and import books directly into your catalog. Enter a title, author name, or ISBN to get started.</p>
+  <p style="margin-top: 16px; color: var(--muted);">Open Library has millions of books available with cover images and metadata.</p>
+</section>
+{% endif %}
+{% endblock %}

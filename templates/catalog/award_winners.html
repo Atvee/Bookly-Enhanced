@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Award Winners - Bookly{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>🏆 Award Winners</h1>
+        <p>Discover books that have won prestigious literary awards</p>
+    </div>
+</div>
+
+{% if books %}
+<div class="book-grid">
+    {% for book in books %}
+    <div class="book-card hover-lift">
+        <div class="award-badge">🏆 Winner</div>
+        <a href="{{ book.get_absolute_url }}" class="book-cover">
+            {% if book.cover_url %}
+            <img src="{{ book.cover_url }}" alt="{{ book.title }}">
+            {% else %}
+            <div class="cover-fallback">
+                <strong>{{ book.title }}</strong>
+                <small>{{ book.author }}</small>
+            </div>
+            {% endif %}
+        </a>
+        <div class="book-card-body">
+            <h3><a href="{{ book.get_absolute_url }}">{{ book.title }}</a></h3>
+            <p class="muted">{{ book.author }}</p>
+            <div class="book-meta-row">
+                <span>{{ book.genre }}</span>
+                {% if book.average_rating_value %}
+                <span class="status-ok">★ {{ book.average_rating_value }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj %}
+{% include "partials/pagination.html" %}
+{% endif %}
+{% else %}
+<div class="empty-state-illustrated">
+    <div class="illustration">🏆</div>
+    <h3>No Award Winners</h3>
+    <p>Award-winning books will be added soon!</p>
+    <a href="{% url 'catalog:book_list' %}" class="btn-primary">Browse All Books</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.award-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 8px;
+    background: linear-gradient(135deg, #ffd700, #ffec8b);
+    color: #000;
+    font-size: 0.7rem;
+    font-weight: 700;
+    border-radius: 999px;
+    z-index: 10;
+}
+
+.book-card {
+    position: relative;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}My Bookmarks | Bookly{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow">Reading</span>
+    <h1>My Bookmarks</h1>
+    <p>Save your reading progress and pick up where you left off</p>
+  </div>
+</section>
+
+{% if bookmarks %}
+<section class="section-band reveal">
+  <div class="bookmarks-list">
+    {% for bookmark in bookmarks %}
+    <div class="bookmark-item">
+      <a href="{{ bookmark.book.get_absolute_url }}">
+        {% if bookmark.book.cover_url %}
+        <img class="bookmark-thumb" src="{{ bookmark.book.cover_url }}" alt="{{ bookmark.book.title }}">
+        {% else %}
+        <div class="bookmark-thumb" style="background: linear-gradient(135deg, var(--green), var(--blue)); display: flex; align-items: center; justify-content: center;">
+          <span style="color: white; font-weight: 800; text-align: center; font-size: 0.8rem;">{{ bookmark.book.title|truncatewords:3 }}</span>
+        </div>
+        {% endif %}
+      </a>
+      <div class="bookmark-info">
+        <h3><a href="{{ bookmark.book.get_absolute_url }}">{{ bookmark.book.title }}</a></h3>
+        <p style="color: var(--muted); font-size: 0.9rem;">{{ bookmark.book.author }}</p>
+        <div style="margin-top: 8px;">
+          <span class="bookmark-page">Page {{ bookmark.page_number }}</span>
+          {% if bookmark.chapter %}
+          <span style="color: var(--muted); font-size: 0.85rem; margin-left: 8px;">{{ bookmark.chapter }}</span>
+          {% endif %}
+        </div>
+        {% if bookmark.note %}
+        <p style="margin-top: 8px; font-size: 0.9rem;">{{ bookmark.note|truncatewords:20 }}</p>
+        {% endif %}
+        <p style="margin-top: 8px; color: var(--muted); font-size: 0.8rem;">Saved {{ bookmark.created_at|date:"M j, Y" }}</p>
+      </div>
+      <div class="card-footer">
+        <form action="{% url 'catalog:bookmark_delete' bookmark.pk %}" method="post">
+          {% csrf_token %}
+          <button class="btn-small quiet" type="submit" onclick="return confirm('Remove this bookmark?')">Remove</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% include "partials/pagination.html" %}
+</section>
+{% else %}
+<section class="panel reveal">
+  <div class="empty-state-illustrated">
+    <div class="illustration" style="display: flex; align-items: center; justify-content: center;">
+      <svg width="120" height="120" fill="none" stroke="var(--line)" stroke-width="1.5">
+        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+      </svg>
+    </div>
+    <h3>No Bookmarks Yet</h3>
+    <p>Save your reading progress by adding bookmarks to books you're reading.</p>
+    <a class="btn-primary" href="{% url 'catalog:book_list' %}">Browse Books</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

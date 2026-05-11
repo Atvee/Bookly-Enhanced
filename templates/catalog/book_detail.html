@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} | Bookly{% endblock %}
+{% block content %}
+<section class="detail-layout">
+  <div class="detail-cover reveal">
+    {% if book.cover_url %}
+      <img src="{{ book.cover_url }}" alt="{{ book.title }} cover">
+    {% else %}
+      <div class="cover-fallback large">
+        <strong>{{ book.title }}</strong>
+        <small>{{ book.author }}</small>
+      </div>
+    {% endif %}
+  </div>
+  <article class="detail-main reveal">
+    <div class="book-meta-row">
+      <span>{{ book.genre }}</span>
+      <span>{{ book.category }} shelf</span>
+      {% if book.is_available %}
+        <span class="status-ok">{{ book.available_stock }} available</span>
+      {% else %}
+        <span class="status-wait">Waitlist open</span>
+      {% endif %}
+      {% if book.average_rating_value %}<span>★ {{ book.average_rating_value }}</span>{% endif %}
+    </div>
+    <h1>{{ book.title }}</h1>
+    <p class="lead">by {{ book.author }}</p>
+    <p>{{ book.description }}</p>
+    <dl class="detail-list">
+      <div><dt>ISBN</dt><dd>{{ book.isbn }}</dd></div>
+      <div><dt>Publisher</dt><dd>{{ book.publisher|default:"Not listed" }}</dd></div>
+      <div><dt>Year</dt><dd>{{ book.publication_year|default:"Not listed" }}</dd></div>
+      <div><dt>Stock</dt><dd>{{ book.available_stock }} / {{ book.total_stock }}</dd></div>
+      <div><dt>Queue</dt><dd>{{ book.reservation_count }} reservations</dd></div>
+      <div><dt>Digital</dt><dd>{{ book.digital_copy_format|default:"Web" }}</dd></div>
+    </dl>
+    <div class="action-row">
+      {% if book.pdf_url %}
+        <a class="btn-secondary" href="{{ book.pdf_url }}" target="_blank" rel="noopener">Open PDF</a>
+      {% endif %}
+      <a class="btn-secondary" href="{% url 'catalog:ebook_open' book.pk %}">Find eBook</a>
+      {% if book.source_url %}
+        <a class="btn-ghost" href="{{ book.source_url }}" target="_blank" rel="noopener">Source</a>
+      {% endif %}
+      {% if user.is_authenticated %}
+        <!-- Wishlist Toggle -->
+        {% if in_wishlist %}
+          <form action="{% url 'catalog:wishlist_remove' wishlist_item_pk %}" method="post" style="margin: 0;">
+            {% csrf_token %}
+            <button class="btn-ghost wishlist-active" type="submit" title="Remove from wishlist">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              In Wishlist
+            </button>
+          </form>
+        {% else %}
+          <form action="{% url 'catalog:wishlist_add' book.pk %}" method="post" style="margin: 0;">
+            {% csrf_token %}
+            <button class="btn-ghost" type="submit" title="Add to wishlist">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              Add to Wishlist
+            </button>
+          </form>
+        {% endif %}
+        {% if book.is_available %}
+          {% if active_borrow %}
+            <span class="status-wait padded">Already checked out</span>
+            <form action="{% url 'circulation:return_book' active_borrow.pk %}" method="post" style="margin: 0;">
+              {% csrf_token %}
+              <button class="btn-danger" type="submit">Return book</button>
+            </form>
+          {% else %}
+            <form action="{% url 'circulation:issue_book' book.pk %}" method="post" class="inline-form">
+              {% csrf_token %}
+              {{ borrow_form.as_p }}
+              <button class="btn-primary" type="submit">Issue book</button>
+            </form>
+          {% endif %}
+        {% else %}
+          {% if user_reservation %}
+            <span class="status-ok padded">Reserved · #{{ user_reservation.position_in_queue }} in queue</span>
+            <form action="{% url 'catalog:reservation_cancel' user_reservation.pk %}" method="post" style="margin: 0;">
+              {% csrf_token %}
+              <button class="btn-small quiet" type="submit" data-confirm="Cancel your reservation?">Cancel</button>
+            </form>
+          {% elif can_reserve %}
+            <form action="{% url 'catalog:book_reserve' book.pk %}" method="post" class="inline-form">
+              {% csrf_token %}
+              {{ reservation_form.as_p }}
+              <button class="btn-primary" type="submit">Join waitlist</button>
+            </form>
+          {% else %}
+            <a class="btn-primary" href="{% url 'circulation:request_book' book.pk %}">Request this book</a>
+          {% endif %}
+        {% endif %}
+      {% else %}
+        <a class="btn-primary" href="{% url 'login' %}">Login to borrow</a>
+      {% endif %}
+      {% if user.is_authenticated and user.profile.can_manage_library or user.is_staff %}
+        <a class="btn-ghost" href="{% url 'catalog:book_edit' book.pk %}">Edit</a>
+      {% endif %}
+    </div>
+  </article>
+</section>
+
+<section class="dashboard-grid">
+  <div class="panel reveal">
+    <div class="section-head compact">
+      <div>
+        <span class="eyebrow">Reader reviews</span>
+        <h2>What members think</h2>
+      </div>
+    </div>
+    <div class="review-list">
+      {% for review in reviews %}
+        <article class="review-card">
+          <div class="review-stars">{{ review.star_display }}</div>
+          <strong>{{ review.title }}</strong>
+          <p>{{ review.body }}</p>
+          <small>{{ review.user.get_full_name|default:review.user.username }} · {{ review.created_at|date:"M j, Y" }}</small>
+        </article>
+      {% empty %}
+        <p class="empty-state">No reviews yet. Be the first to review!</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="panel reveal">
+    <div class="section-head compact">
+      <div>
+        <span class="eyebrow">Your rating</span>
+        <h2>{% if user_review %}Update review{% else %}Review this book{% endif %}</h2>
+      </div>
+    </div>
+    {% if user.is_authenticated %}
+      <form action="{% url 'catalog:book_review' book.pk %}" method="post" class="form-grid">
+        {% csrf_token %}
+        {{ review_form.as_p }}
+        <button class="btn-primary" type="submit">Save review</button>
+      </form>
+    {% else %}
+      <p class="empty-state">Login to rate and review this book.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-band reveal">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Recommendations</span>
+      <h2>Nearby on the shelf</h2>
+    </div>
+  </div>
+  <div class="book-grid small">
+    {% for book in recommendations %}
+      {% include "partials/book_card.html" %}
+    {% empty %}
+      <p class="empty-state">No recommendations yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

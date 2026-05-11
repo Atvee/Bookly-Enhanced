@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My Reservations | Bookly{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow">Queue</span>
+    <h1>My Reservations</h1>
+    <p>Books you're waiting for</p>
+  </div>
+  <a class="btn-primary" href="{% url 'catalog:book_list' %}">Browse catalog</a>
+</section>
+
+<section class="section-band">
+  <div class="record-list">
+    {% for reservation in reservations %}
+    <article class="record-card {% if reservation.status == 'READY' %}status-ok{% elif reservation.status == 'CANCELLED' %}status-wait{% endif %}">
+      <div>
+        <strong>{{ reservation.book.title }}</strong>
+        <span>{{ reservation.book.author }}</span>
+        <small style="display: block; color: var(--muted); margin-top: 4px;">
+          Reserved: {{ reservation.created_at|date:"M j, Y" }}
+          {% if reservation.status == 'PENDING' %}
+          · Position #{{ reservation.position_in_queue }} in queue
+          {% elif reservation.status == 'READY' %}
+          · Ready for pickup until {{ reservation.expires_at|date:"M j" }}
+          {% endif %}
+        </small>
+      </div>
+      <div class="card-footer">
+        <span class="status-dot {% if reservation.status == 'READY' %}approved{% elif reservation.status == 'CANCELLED' %}rejected{% endif %}">
+          {{ reservation.get_status_display }}
+        </span>
+        {% if reservation.status == 'PENDING' or reservation.status == 'READY' %}
+        <form action="{% url 'catalog:reservation_cancel' reservation.pk %}" method="post" style="margin: 0;">
+          {% csrf_token %}
+          <button class="btn-small quiet" type="submit" data-confirm="Cancel this reservation?">Cancel</button>
+        </form>
+        {% endif %}
+      </div>
+    </article>
+    {% empty %}
+    <p class="empty-state">No active reservations. When you reserve an unavailable book, it will appear here.</p>
+    {% endfor %}
+  </div>
+</section>
+
+{% if page_obj %}
+{% include "partials/pagination.html" %}
+{% endif %}
+{% endblock %}

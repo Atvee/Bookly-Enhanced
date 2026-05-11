@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Reading Goal | Bookly{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow">{{ goal.year }} Goal</span>
+    <h1>Reading Challenge</h1>
+    <p>Track your yearly reading progress</p>
+  </div>
+</section>
+
+<section class="panel reveal" style="max-width: 600px; margin: 0 auto;">
+  <div style="text-align: center; padding: 20px;">
+    <div style="font-size: 4rem; font-weight: 800; color: var(--green);">{{ progress.completed }}</div>
+    <div style="font-size: 1.5rem; color: var(--muted);">of {{ progress.target }} books</div>
+    <div style="margin-top: 20px;">
+      <div style="background: var(--line); border-radius: 999px; height: 16px; overflow: hidden;">
+        <div id="progress-bar" style="background: var(--green); height: 100%; transition: width 500ms ease;"></div>
+      </div>
+      <div style="margin-top: 8px; color: var(--muted);">{{ progress.percentage }}% complete</div>
+    </div>
+  </div>
+
+  <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line);">
+    <h3 style="margin-bottom: 16px;">Update Your Goal</h3>
+    <form method="post" class="form-grid">
+      {% csrf_token %}
+      <p>
+        <label for="target_books">Target books for {{ goal.year }}</label>
+        <input type="number" id="target_books" name="target_books" value="{{ goal.target_books }}" min="1" max="365">
+      </p>
+      <button class="btn-primary" type="submit">Update Goal</button>
+    </form>
+  </div>
+</section>
+
+<section class="section-band reveal">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Motivation</span>
+      <h2>Keep Reading!</h2>
+    </div>
+  </div>
+  <div class="metric-grid" style="max-width: 800px; margin: 0 auto;">
+    <div class="metric-card">
+      <span>Books Remaining</span>
+      <strong id="books-remaining">--</strong>
+    </div>
+    <div class="metric-card">
+      <span>Days Left in Year</span>
+      <strong id="days-left">--</strong>
+    </div>
+    <div class="metric-card">
+      <span>Books/Month Pace</span>
+      <strong id="books-per-month">--</strong>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Set progress bar width
+  const progressPercentage = {{ progress.percentage }};
+  document.getElementById('progress-bar').style.width = progressPercentage + '%';
+
+  // Calculate books remaining
+  const target = {{ progress.target }};
+  const completed = {{ progress.completed }};
+  const remaining = target - completed;
+  document.getElementById('books-remaining').textContent = remaining > 0 ? remaining : 0;
+
+  // Calculate days left in year
+  const now = new Date();
+  const endOfYear = new Date(now.getFullYear(), 11, 31);
+  const daysLeft = Math.ceil((endOfYear - now) / (1000 * 60 * 60 * 24));
+  document.getElementById('days-left').textContent = daysLeft;
+
+  // Calculate books per month pace
+  const currentMonth = now.getMonth() + 1;
+  const booksPerMonth = currentMonth > 0 ? (completed / currentMonth).toFixed(1) : completed;
+  document.getElementById('books-per-month').textContent = booksPerMonth;
+</script>
+{% endblock %}

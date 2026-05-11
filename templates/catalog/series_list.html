@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Book Series - Bookly{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>📚 Book Series</h1>
+        <p>Explore book series and track your reading progress through each saga</p>
+    </div>
+</div>
+
+{% if series_list %}
+<div class="book-grid">
+    {% for series in series_list %}
+    <div class="series-card hover-lift">
+        <div class="series-header">
+            {% if series.cover_image %}
+            <img src="{{ series.cover_image.url }}" alt="{{ series.name }}">
+            {% else %}
+            <div class="series-cover-placeholder">
+                <span>📚</span>
+            </div>
+            {% endif %}
+        </div>
+        <div class="series-body">
+            <h3><a href="{{ series.get_absolute_url }}">{{ series.name }}</a></h3>
+            {% if series.author %}
+            <p class="muted">by {{ series.author }}</p>
+            {% endif %}
+            <p class="series-description">{{ series.description|truncatewords:20 }}</p>
+            <div class="series-meta">
+                <span class="badge badge-info">{{ series.books_in_series }} books</span>
+                {% if series.is_completed %}
+                <span class="badge badge-success">Complete</span>
+                {% else %}
+                <span class="badge badge-warning">Ongoing</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj %}
+{% include "partials/pagination.html" %}
+{% endif %}
+{% else %}
+<div class="empty-state-illustrated">
+    <div class="illustration">📚</div>
+    <h3>No Book Series Yet</h3>
+    <p>Book series will be added soon. Check back later!</p>
+    <a href="{% url 'catalog:book_list' %}" class="btn-primary">Browse All Books</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.series-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+    transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.series-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+}
+
+.series-header {
+    height: 120px;
+    background: linear-gradient(135deg, var(--green), var(--blue));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.series-header img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.series-cover-placeholder {
+    font-size: 3rem;
+}
+
+.series-body {
+    padding: 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.series-body h3 {
+    margin-bottom: 4px;
+}
+
+.series-body h3 a:hover {
+    color: var(--green);
+}
+
+.series-description {
+    flex: 1;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.series-meta {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+</style>
+{% endblock %}

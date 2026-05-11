@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist | Bookly{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow">Reading list</span>
+    <h1>My Wishlist</h1>
+    <p>Books you want to read</p>
+  </div>
+  <a class="btn-primary" href="{% url 'catalog:book_list' %}">Browse catalog</a>
+</section>
+
+<section class="section-band">
+  <div class="book-grid">
+    {% for item in wishlist_items %}
+    <article class="book-card reveal">
+      <a href="{{ item.book.get_absolute_url }}" class="book-cover">
+        {% if item.book.cover_url %}
+          <img src="{{ item.book.cover_url }}" alt="{{ item.book.title }} cover">
+        {% else %}
+          <div class="cover-fallback">
+            <strong>{{ item.book.title|truncatewords:5 }}</strong>
+            <small>{{ item.book.author }}</small>
+          </div>
+        {% endif %}
+      </a>
+      <div class="book-card-body">
+        <h3><a href="{{ item.book.get_absolute_url }}">{{ item.book.title }}</a></h3>
+        <p>{{ item.book.author }}</p>
+        <div class="book-meta-row">
+          <span>{{ item.book.genre }}</span>
+          {% if item.book.is_available %}
+            <span class="status-ok">{{ item.book.available_stock }} available</span>
+          {% else %}
+            <span class="status-wait">Waitlist</span>
+          {% endif %}
+        </div>
+        <div class="card-footer">
+          <span class="status-dot">Priority: {{ item.priority }}/5</span>
+          <form action="{% url 'catalog:wishlist_remove' item.pk %}" method="post" style="margin: 0;">
+            {% csrf_token %}
+            <button class="btn-small quiet" type="submit" data-confirm="Remove from wishlist?">Remove</button>
+          </form>
+        </div>
+      </div>
+    </article>
+    {% empty %}
+    <p class="empty-state">Your wishlist is empty. Browse the catalog to add books you want to read.</p>
+    {% endfor %}
+  </div>
+</section>
+
+{% if page_obj %}
+{% include "partials/pagination.html" %}
+{% endif %}
+{% endblock %}

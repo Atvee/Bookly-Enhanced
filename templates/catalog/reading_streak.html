@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Reading Streak | Bookly{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  <header class="page-head">
+    <div>
+      <h1>Reading Streak</h1>
+      <p>Keep your momentum going!</p>
+    </div>
+  </header>
+
+  <div class="streak-container" style="margin: 24px 0;">
+    <div class="streak-flame">🔥</div>
+    <div class="streak-info">
+      <span class="streak-count">{{ streak.current_streak }}</span>
+      <span>day{{ streak.current_streak|pluralize }} streak</span>
+      <p style="margin-top: 8px;">
+        <span class="streak-status {{ streak_status_class }}">{{ streak.streak_status|title }}</span>
+      </p>
+    </div>
+    <div style="text-align: right;">
+      <p style="font-size: 0.9rem; color: var(--muted);">Longest streak</p>
+      <strong style="font-size: 1.5rem;">{{ streak.longest_streak }} days</strong>
+    </div>
+  </div>
+
+  <div class="metric-grid" style="margin: 24px 0;">
+    <div class="metric-card">
+      <span>Total Days Read</span>
+      <strong>{{ streak.total_days_read }}</strong>
+    </div>
+    <div class="metric-card">
+      <span>Current Streak</span>
+      <strong>{{ streak.current_streak }}</strong>
+    </div>
+    <div class="metric-card">
+      <span>Best Streak</span>
+      <strong>{{ streak.longest_streak }}</strong>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 style="margin-bottom: 16px;">Streak Milestones</h2>
+    <div class="progress-bar-container">
+      <div class="progress-bar" style="width: {{ streak.current_streak|default:0 }}%;"></div>
+    </div>
+    <ul style="list-style: none; padding: 0; margin-top: 16px;">
+      <li style="padding: 8px 0; display: flex; justify-content: space-between;">
+        <span>🎯 3 days - Good Start</span>
+        {% if streak.current_streak >= 3 %}✓{% endif %}
+      </li>
+      <li style="padding: 8px 0; display: flex; justify-content: space-between;">
+        <span>⭐ 7 days - Great Progress</span>
+        {% if streak.current_streak >= 7 %}✓{% endif %}
+      </li>
+      <li style="padding: 8px 0; display: flex; justify-content: space-between;">
+        <span>🌟 14 days - Amazing</span>
+        {% if streak.current_streak >= 14 %}✓{% endif %}
+      </li>
+      <li style="padding: 8px 0; display: flex; justify-content: space-between;">
+        <span>🔥 30 days - Legendary</span>
+        {% if streak.current_streak >= 30 %}✓{% endif %}
+      </li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

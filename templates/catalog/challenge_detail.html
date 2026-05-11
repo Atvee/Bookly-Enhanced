@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}{{ challenge.title }} | Bookly{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow">Reading Challenge</span>
+    <h1>{{ challenge.title }}</h1>
+    <p>{{ challenge.description }}</p>
+  </div>
+  <div class="action-row">
+    {% if user.is_authenticated and not participation %}
+    <form action="{% url 'catalog:challenge_join' challenge.pk %}" method="post">
+      {% csrf_token %}
+      <button class="btn-primary" type="submit">Join Challenge</button>
+    </form>
+    {% endif %}
+    <a class="btn-ghost" href="{% url 'catalog:challenge_list' %}">All Challenges</a>
+  </div>
+</section>
+
+<section class="split-section">
+  <div class="panel">
+    <h2>Challenge Details</h2>
+    <div class="detail-list single">
+      <div>
+        <dt>Target</dt>
+        <dd>{{ challenge.target_books }} books</dd>
+      </div>
+      <div>
+        <dt>Duration</dt>
+        <dd>{{ challenge.start_date }} to {{ challenge.end_date }}</dd>
+      </div>
+      <div>
+        <dt>Days Remaining</dt>
+        <dd>{{ challenge.days_remaining }} days</dd>
+      </div>
+      <div>
+        <dt>Participants</dt>
+        <dd>{{ challenge.challenge_participants.count }}</dd>
+      </div>
+    </div>
+  </div>
+  
+  {% if participation %}
+  <div class="panel">
+    <h2>Your Progress</h2>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <div class="stat-value">{{ participation.books_read }}</div>
+        <div class="stat-label">Books Read</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--amber-soft); color: var(--amber);">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2z"></path>
+          </svg>
+        </div>
+        <div class="stat-value">{{ challenge.target_books }}</div>
+        <div class="stat-label">Target</div>
+      </div>
+    </div>
+    
+    <div class="progress-bar-container" style="margin-top: 16px;">
+      <div class="progress-bar {% if participation.completed %}high{% endif %}" style="width: {% widthratio participation.books_read challenge.target_books 100 %}%; max-width: 100%;"></div>
+    </div>
+    
+    {% if not participation.completed %}
+    <form action="{% url 'catalog:challenge_progress' participation.pk %}" method="post" style="margin-top: 16px;">
+      {% csrf_token %}
+      <div class="form-grid two-col">
+        <p>
+          <label for="books_read">Update Books Read</label>
+          <input type="number" id="books_read" name="books_read" value="{{ participation.books_read }}" min="0" max="{{ challenge.target_books }}">
+        </p>
+        <div class="form-actions">
+          <button class="btn-secondary" type="submit">Update Progress</button>
+        </div>
+      </div>
+    </form>
+    {% else %}
+    <div class="status-ok" style="margin-top: 16px; text-align: center; padding: 16px;">
+      🎉 Challenge Completed! 🎉
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+{% if leaderboard %}
+<section class="section-band reveal">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Leaderboard</span>
+      <h2>Completed Challenges</h2>
+    </div>
+  </div>
+  <div class="record-list">
+    {% for entry in leaderboard %}
+    <div class="record-card">
+      <div>
+        <strong>{{ entry.user.get_full_name|default:entry.user.username }}</strong>
+        <span>{{ entry.books_read }} books</span>
+      </div>
+      <span class="status-ok">Completed {{ entry.completed_at|date:"M j" }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

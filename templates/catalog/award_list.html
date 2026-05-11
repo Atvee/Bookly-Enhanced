@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Book Awards - Bookly{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>🏆 Book Awards</h1>
+        <p>Celebrate literary excellence - discover award-winning books</p>
+    </div>
+</div>
+
+{% if awards %}
+<div class="award-grid">
+    {% for award in awards %}
+    <div class="award-card hover-lift">
+        <div class="award-icon">{{ award.icon }}</div>
+        <div class="award-content">
+            <h3><a href="{% url 'catalog:award_detail' award.slug %}">{{ award.name }}</a></h3>
+            {% if award.country %}
+            <p class="award-country">📍 {{ award.country }}</p>
+            {% endif %}
+            <p class="award-description">{{ award.description|truncatewords:15 }}</p>
+            <div class="award-meta">
+                <span class="prestige-badge prestige-{{ award.prestige_level }}">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= award.prestige_level %}⭐{% endif %}
+                    {% endfor %}
+                </span>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state-illustrated">
+    <div class="illustration">🏆</div>
+    <h3>No Awards Yet</h3>
+    <p>Book awards will be added soon. Check back later!</p>
+    <a href="{% url 'catalog:book_list' %}" class="btn-primary">Browse All Books</a>
+</div>
+{% endif %}
+
+<div class="action-cards" style="margin-top: 32px;">
+    <a href="{% url 'catalog:award_winners' %}" class="action-card">
+        <div class="action-icon">📚</div>
+        <h3>Award Winners</h3>
+        <p>Browse all award-winning books</p>
+    </a>
+    <a href="{% url 'catalog:book_list' %}" class="action-card">
+        <div class="action-icon">📖</div>
+        <h3>Browse Catalog</h3>
+        <p>Explore our full collection</p>
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.award-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    margin: 24px 0;
+}
+
+.award-card {
+    display: flex;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.award-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+}
+
+.award-icon {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, var(--amber-soft), var(--green-soft));
+    border-radius: var(--radius);
+}
+
+.award-content {
+    flex: 1;
+}
+
+.award-content h3 {
+    margin-bottom: 4px;
+}
+
+.award-content h3 a:hover {
+    color: var(--green);
+}
+
+.award-country {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+}
+
+.award-description {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.award-meta {
+    margin-top: 12px;
+}
+
+.prestige-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+}
+
+.prestige-badge.prestige-5 { background: linear-gradient(135deg, #ffd700, #ffec8b); }
+.prestige-badge.prestige-4 { background: linear-gradient(135deg, #c0c0c0, #e8e8e8); }
+.prestige-badge.prestige-3 { background: linear-gradient(135deg, #cd7f32, #e6a869); color: #fff; }
+.prestige-badge.prestige-2 { background: var(--amber-soft); }
+.prestige-badge.prestige-1 { background: var(--green-soft); }
+</style>
+{% endblock %}

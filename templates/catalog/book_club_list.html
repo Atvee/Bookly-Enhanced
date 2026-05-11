@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block title %}Book Clubs | Bookly{% endblock %}
+{% block content %}
+<style>
+  .club-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+  
+  .club-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+    transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .club-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(31, 111, 91, 0.12);
+    border-color: var(--green);
+  }
+  
+  .club-card-header {
+    height: 120px;
+    background: linear-gradient(135deg, var(--green), var(--blue));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .club-card-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+  
+  .club-card-header img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .club-icon {
+    font-size: 3rem;
+    color: #fff;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .club-card-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  
+  .club-card h3 {
+    font-size: 1.15rem;
+    margin-bottom: 8px;
+  }
+  
+  .club-card h3 a:hover {
+    color: var(--green);
+  }
+  
+  .club-description {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    flex: 1;
+  }
+  
+  .club-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  
+  .club-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--green-soft);
+    color: var(--green);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  
+  .club-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  
+  .club-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border-radius: var(--radius);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  
+  .club-badge.public {
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+  
+  .club-badge.private {
+    background: var(--line);
+    color: var(--muted);
+  }
+</style>
+
+<div class="app-shell">
+  <section class="page-head" style="background: linear-gradient(135deg, rgba(255, 253, 247, 0.92), rgba(31, 111, 91, 0.1));">
+    <div>
+      <span class="eyebrow">Community</span>
+      <h1>Book Clubs</h1>
+      <p>Join a reading group and discuss your favorite books with fellow readers</p>
+    </div>
+    {% if user.is_authenticated %}
+    <a class="btn-primary" href="{% url 'catalog:book_club_add' %}">✨ Create Club</a>
+    {% else %}
+    <a class="btn-primary" href="{% url 'login' %}?next={{ request.path }}">Login to Create</a>
+    {% endif %}
+  </section>
+
+  {% if my_clubs %}
+  <section class="section-band reveal">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Your Clubs</span>
+        <h2>Clubs You've Joined</h2>
+      </div>
+    </div>
+    <div class="club-grid">
+      {% for club in my_clubs %}
+      <article class="club-card">
+        <div class="club-card-header">
+          {% if club.cover_image %}
+            <img src="{{ club.cover_image.url }}" alt="{{ club.name }}">
+          {% else %}
+            <span class="club-icon">📚</span>
+          {% endif %}
+        </div>
+        <div class="club-card-body">
+          <h3><a href="{{ club.get_absolute_url }}">{{ club.name }}</a></h3>
+          <p class="club-description">{{ club.description|truncatewords:20 }}</p>
+          <div class="club-meta">
+            <span>👥 {{ club.member_count }} member{{ club.member_count|pluralize }}</span>
+            {% if club.current_book %}
+            <span>📖 {{ club.current_book.title|truncatewords:4 }}</span>
+            {% endif %}
+          </div>
+          <div class="club-footer">
+            <span class="club-badge {% if club.is_public %}public{% else %}private{% endif %}">
+              {% if club.is_public %}🌐 Public{% else %}🔒 Private{% endif %}
+            </span>
+            <span class="status-ok">✓ Member</span>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="section-band reveal">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Discover</span>
+        <h2>All Book Clubs</h2>
+      </div>
+    </div>
+    {% if clubs %}
+    <div class="club-grid">
+      {% for club in clubs %}
+      <article class="club-card">
+        <div class="club-card-header">
+          {% if club.cover_image %}
+            <img src="{{ club.cover_image.url }}" alt="{{ club.name }}">
+          {% else %}
+            <span class="club-icon">📚</span>
+          {% endif %}
+        </div>
+        <div class="club-card-body">
+          <h3><a href="{{ club.get_absolute_url }}">{{ club.name }}</a></h3>
+          <p class="club-description">{{ club.description|truncatewords:25 }}</p>
+          <div class="club-meta">
+            <span>👥 {{ club.member_count }} member{{ club.member_count|pluralize }}</span>
+            {% if club.current_book %}
+            <span>📖 {{ club.current_book.title|truncatewords:4 }}</span>
+            {% endif %}
+          </div>
+          <div class="club-footer">
+            <span class="club-badge {% if club.is_public %}public{% else %}private{% endif %}">
+              {% if club.is_public %}🌐 Public{% else %}🔒 Private{% endif %}
+            </span>
+            {% if user.is_authenticated and not club.is_member %}
+            <form action="{% url 'catalog:book_club_join' club.slug %}" method="post" style="margin: 0;">
+              {% csrf_token %}
+              <button class="btn-small" type="submit">Join Club</button>
+            </form>
+            {% elif club.is_member %}
+            <span class="status-ok">✓ Member</span>
+            {% else %}
+            <a class="btn-small quiet" href="{% url 'login' %}?next={{ request.path }}">Login to Join</a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% include "partials/pagination.html" %}
+    {% else %}
+    <div class="empty-state-illustration">
+      <div class="empty-state-icon">📚</div>
+      <div class="empty-state-title">No book clubs yet</div>
+      <div class="empty-state-description">Be the first to create a book club and bring readers together!</div>
+      {% if user.is_authenticated %}
+      <a class="btn-primary" href="{% url 'catalog:book_club_add' %}" style="margin-top: 16px;">Create First Club</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard | Bookly{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  <header class="page-head">
+    <div>
+      <h1>Leaderboard</h1>
+      <p>Top readers in the community</p>
+    </div>
+  </header>
+
+  <div class="split-section" style="margin: 24px 0;">
+    <div class="panel">
+      <h2 style="margin-bottom: 16px;">🔥 Reading Streaks</h2>
+      <div class="leaderboard">
+        {% for streak in top_streaks %}
+        <div class="leaderboard-item">
+          <span class="leaderboard-rank {% if forloop.counter == 1 %}gold{% elif forloop.counter == 2 %}silver{% elif forloop.counter == 3 %}bronze{% endif %}">
+            {{ forloop.counter }}
+          </span>
+          <div class="leaderboard-user">
+            <span>{{ streak.user.get_full_name|default:streak.user.username }}</span>
+          </div>
+          <span class="leaderboard-score">{{ streak.current_streak }} days</span>
+        </div>
+        {% empty %}
+        <p class="empty-state">No streaks yet. Be the first!</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 style="margin-bottom: 16px;">⭐ Achievement Points</h2>
+      <div class="leaderboard">
+        {% for user in top_points %}
+        <div class="leaderboard-item">
+          <span class="leaderboard-rank {% if forloop.counter == 1 %}gold{% elif forloop.counter == 2 %}silver{% elif forloop.counter == 3 %}bronze{% endif %}">
+            {{ forloop.counter }}
+          </span>
+          <div class="leaderboard-user">
+            <span>{{ user.user__first_name|default:user.user__username }}</span>
+          </div>
+          <span class="leaderboard-score">{{ user.total_points }} pts</span>
+        </div>
+        {% empty %}
+        <p class="empty-state">No achievements earned yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

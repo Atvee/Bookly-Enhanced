@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.get_full_name|default:profile_user.username }} | Bookly{% endblock %}
+{% block content %}
+<div class="profile-header">
+  {% if profile_user.profile.avatar %}
+  <img class="profile-avatar" src="{{ profile_user.profile.avatar.url }}" alt="{{ profile_user.get_full_name }}">
+  {% else %}
+  <div class="profile-avatar" style="background: linear-gradient(135deg, var(--green), var(--blue)); display: flex; align-items: center; justify-content: center; color: white; font-size: 2.5rem; font-weight: 800;">
+    {{ profile_user.username|slice:":1"|upper }}
+  </div>
+  {% endif %}
+  <div class="profile-info">
+    <h1>{{ profile_user.get_full_name|default:profile_user.username }}</h1>
+    <p style="color: var(--muted);">Member since {{ profile_user.date_joined|date:"F Y" }}</p>
+    <div class="profile-stats">
+      <div class="profile-stat">
+        <div class="value">{{ followers_count }}</div>
+        <div class="label">Followers</div>
+      </div>
+      <div class="profile-stat">
+        <div class="value">{{ following_count }}</div>
+        <div class="label">Following</div>
+      </div>
+      <div class="profile-stat">
+        <div class="value">{{ currently_reading.count }}</div>
+        <div class="label">Reading</div>
+      </div>
+    </div>
+  </div>
+  <div>
+    {% if request.user.is_authenticated and request.user != profile_user %}
+      {% if is_following %}
+      <form action="{% url 'catalog:user_unfollow' profile_user.pk %}" method="post">
+        {% csrf_token %}
+        <button class="btn-ghost" type="submit">Unfollow</button>
+      </form>
+      {% else %}
+      <form action="{% url 'catalog:user_follow' profile_user.pk %}" method="post">
+        {% csrf_token %}
+        <button class="btn-primary" type="submit">Follow</button>
+      </form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+{% if currently_reading %}
+<section class="section-band reveal">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Currently Reading</span>
+      <h2>Books in Progress</h2>
+    </div>
+  </div>
+  <div class="book-strip">
+    {% for item in currently_reading %}
+    <article class="reading-card">
+      {% if item.book.cover_url %}
+      <img class="book-thumb" src="{{ item.book.cover_url }}" alt="{{ item.book.title }}">
+      {% else %}
+      <div class="book-thumb" style="background: linear-gradient(135deg, var(--green), var(--blue));"></div>
+      {% endif %}
+      <div class="book-info">
+        <h3>{{ item.book.title }}</h3>
+        <p>{{ item.book.author }}</p>
+        <div class="progress-bar-container">
+          <div class="progress-bar" style="width: {{ item.progress_percentage }}%;"></div>
+        </div>
+        <p style="font-size: 0.8rem;">{{ item.progress_percentage }}% complete</p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if public_notes %}
+<section class="section-band reveal">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Notes</span>
+      <h2>Public Book Notes</h2>
+    </div>
+  </div>
+  <div class="record-list">
+    {% for note in public_notes %}
+    <div class="note-card">
+      <div class="note-header">
+        <a href="{{ note.book.get_absolute_url }}"><strong>{{ note.book.title }}</strong></a>
+        <span class="note-meta">{{ note.created_at|date:"M j, Y" }}</span>
+      </div>
+      <p class="note-content">{{ note.content|truncatewords:30 }}</p>
+      {% if note.page_number %}
+      <span style="font-size: 0.8rem; color: var(--muted);">Page {{ note.page_number }}</span>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if not currently_reading and not public_notes %}
+<section class="panel reveal">
+  <div class="empty-state">
+    <p>{{ profile_user.get_full_name|default:profile_user.username }} hasn't shared any reading activity yet.</p>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
